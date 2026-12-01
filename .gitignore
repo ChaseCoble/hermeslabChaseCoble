@@ -1,2 +1,18 @@
+# Secrets and keys
 .env
-.pycache
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+authorized_keys
+
+# Server state and backups
+config.yaml*
+*.db
+*.db-*
+*.sqlite*
+*.zip
+
+# Unredacted material
+raw/
