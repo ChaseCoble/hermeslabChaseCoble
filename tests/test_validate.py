@@ -190,5 +190,19 @@ class TestValidate(unittest.TestCase):
 
                 self.assert_rejected("".join(changed), "duplicate")
 
+    def test_rejects_unknown_rule_id(self):
+        lines = RESPONSE.read_text().splitlines(keepends=True)
+        reasons = [i for i, line in enumerate(lines)
+                   if line.startswith("- ") and line.count("|") == 2]
+        self.assertGreater(len(reasons), 1)
+
+        for i in reasons:
+            with self.subTest(line=lines[i].strip()):
+                rule = lines[i].split("|")[0]
+                changed = list(lines)
+                changed[i] = lines[i].replace(rule, "- rule-123 ", 1)
+
+                self.assert_rejected("".join(changed), "unknown rule")
+
 if __name__ == "__main__":
     unittest.main()
