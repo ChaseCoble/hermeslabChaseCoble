@@ -39,8 +39,11 @@ def quotes_in(line):
 
 def check_headings(lines):
     for heading in HEADINGS:
-        if not any(line.startswith(heading) for line in lines):
+        count = sum(line.startswith(heading) for line in lines)
+        if count == 0:
             return f"missing heading: {heading}"
+        if count > 1:
+            return f"duplicate heading: {heading}"
     return None
 
 
