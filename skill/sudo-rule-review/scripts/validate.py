@@ -14,6 +14,8 @@ HEADINGS = [
     "Missing information:",
     "Limitations:",
 ]
+# Every rule ID defined in policy.md.
+POLICY_RULES = {"G1", "G2", "G3", "G4", "G5", "G6", "S1", "S2", "S3", "S4", "S5"}
 # From the "Which rules to cite" table in output-format.md.
 APPROVE_RULES = ["S5", "G1", "S1", "S3", "S4", "G3"]
 
@@ -101,6 +103,14 @@ def check_absent(lines, request):
     return None
 
 
+def check_rule_ids(lines):
+    for line in reason_lines(lines):
+        rule = line.split("|")[0].removeprefix("-").strip()
+        if rule not in POLICY_RULES:
+            return f"unknown rule ID: {rule!r} is not in the policy"
+    return None
+
+
 def check_rules(lines):
     if get_verdict(lines) != "approve":
         return None
@@ -127,6 +137,7 @@ def main():
         or check_evidence(lines)
         or check_quotes(lines, request)
         or check_absent(lines, request)
+        or check_rule_ids(lines)
         or check_rules(lines)
     )
     if error:
