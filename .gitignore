@@ -16,3 +16,7 @@ config.yaml*
 
 # Unredacted material
 raw/
+
+# Filler
+__pycache__/
+*.pyc
