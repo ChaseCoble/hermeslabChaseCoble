@@ -172,7 +172,23 @@ class TestValidate(unittest.TestCase):
             changed = lines[:reasons[-1] + 1] + [extra] + lines[reasons[-1] + 1:]
             self.assert_rejected("".join(changed), "rules")
 
+    def test_rejects_duplicate_heading(self):
+        lines = RESPONSE.read_text().splitlines(keepends=True)
+        headings = [
+            "Request ID:",
+            "Verdict:",
+            "Reasons:",
+            "Missing information:",
+            "Limitations:",
+        ]
 
+        for heading in headings:
+            with self.subTest(heading=heading):
+                index = next(i for i, line in enumerate(lines)
+                             if line.startswith(heading))
+                changed = lines[:index + 1] + [lines[index]] + lines[index + 1:]
+
+                self.assert_rejected("".join(changed), "duplicate")
 
 if __name__ == "__main__":
     unittest.main()

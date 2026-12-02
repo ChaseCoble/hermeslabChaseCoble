@@ -55,11 +55,14 @@ def check_outside(lines):
     return None
 
 
+def get_verdict(lines):
+    """Return the value after the first "Verdict:" heading, or None."""
+    return next((line.removeprefix("Verdict:").strip()
+                 for line in lines if line.startswith("Verdict:")), None)
+
+
 def check_verdict(lines):
-    verdict = None
-    for line in lines:
-        if line.startswith("Verdict:"):
-            verdict = line.removeprefix("Verdict:").strip()
+    verdict = get_verdict(lines)
     if verdict not in VERDICTS:
         return f"invalid verdict: {verdict!r}"
     return None
@@ -96,9 +99,7 @@ def check_absent(lines, request):
 
 
 def check_rules(lines):
-    verdict = next(line.removeprefix("Verdict:").strip()
-                   for line in lines if line.startswith("Verdict:"))
-    if verdict != "approve":
+    if get_verdict(lines) != "approve":
         return None
     # The rule ID is the first field: "- S5 | ..." gives "S5".
     cited = [line.split("|")[0].removeprefix("-").strip()
