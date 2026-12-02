@@ -30,27 +30,39 @@ def reason_lines(lines):
     return reasons
 
 
-def main():
-    response = Path(sys.argv[2]).read_text(encoding="utf-8")
-    lines = response.splitlines()
-
+def check_headings(lines):
     for heading in HEADINGS:
         if not any(line.startswith(heading) for line in lines):
-            print(f"missing heading: {heading}", file=sys.stderr)
-            return 1
+            return f"missing heading: {heading}"
+    return None
 
+
+def check_verdict(lines):
     verdict = None
     for line in lines:
         if line.startswith("Verdict:"):
             verdict = line.removeprefix("Verdict:").strip()
-
     if verdict not in VERDICTS:
-        print(f"invalid verdict: {verdict!r}", file=sys.stderr)
-        return 1
+        return f"invalid verdict: {verdict!r}"
+    return None
 
+
+def check_quotes(lines):
     for line in reason_lines(lines):
         if "" in re.findall(r'"([^"]*)"', line):
-            print(f"empty quote in reason: {line}", file=sys.stderr)
+            return f"empty quote in reason: {line}"
+    return None
+
+
+def main():
+    response = Path(sys.argv[2]).read_text(encoding="utf-8")
+    lines = response.splitlines()
+
+    # Headings run first so later checks can rely on them being present.
+    for check in (check_headings, check_verdict, check_quotes):
+        error = check(lines)
+        if error:
+            print(error, file=sys.stderr)
             return 1
     return 0
 
