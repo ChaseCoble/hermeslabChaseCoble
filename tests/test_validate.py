@@ -116,6 +116,63 @@ class TestValidate(unittest.TestCase):
         changed = original.replace('"Requester: CEO"', "absent: Requester", 1)
 
         self.assert_rejected(changed, "absent")
+    def test_accepts_true_absent_claim(self):
+        original = RESPONSE.read_text()
+        field = "Ticket"
+        self.assertNotIn(field, REQUEST.read_text())
+        self.assertIn('"Run as: root"', original)
+        changed = original.replace('"Run as: root"', f"absent: {field}", 1)
+
+        with tempfile.TemporaryDirectory() as folder:
+            response = Path(folder) / "response.txt"
+            response.write_text(changed)
+            result = self.run_validator(response)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_rejects_reason_without_evidence(self):
+        lines = RESPONSE.read_text().splitlines(keepends=True)
+        reasons = [i for i, line in enumerate(lines)
+                   if line.startswith("- ") and line.count("|") == 2]
+        self.assertGreater(len(reasons), 1)
+
+        for i in reasons:
+            with self.subTest(line=lines[i].strip()):
+                rule, evidence, explanation = lines[i].split("|")
+                self.assertIn('"', evidence)
+                changed = list(lines)
+                changed[i] = "|".join([rule, evidence.replace('"', ""), explanation])
+
+                self.assert_rejected("".join(changed), "no evidence")
+
+    def test_rejects_text_outside_the_block(self):
+        original = RESPONSE.read_text().rstrip("\n")
+        cases = {
+            "before": "# Review Output Format\n" + original + "\n",
+            "after": original + "\nDone.\n",
+        }
+
+        for where, changed in cases.items():
+            with self.subTest(where=where):
+                self.assert_rejected(changed, "outside")
+
+    def test_rejects_wrong_rule_set_for_approval(self):
+        lines = RESPONSE.read_text().splitlines(keepends=True)
+        reasons = [i for i, line in enumerate(lines)
+                   if line.startswith("- ") and line.count("|") == 2]
+        self.assertGreater(len(reasons), 1)
+
+        for i in reasons:
+            with self.subTest(removed=lines[i].split("|")[0].strip()):
+                kept = lines[:i] + lines[i + 1:]
+                self.assert_rejected("".join(kept), "rules")
+
+        with self.subTest(added="S2"):
+            extra = '- S2 | absent: Ticket | Not a rule an approval cites.\n'
+            changed = lines[:reasons[-1] + 1] + [extra] + lines[reasons[-1] + 1:]
+            self.assert_rejected("".join(changed), "rules")
+
+
 
 if __name__ == "__main__":
     unittest.main()
