@@ -2,6 +2,7 @@
 # Chase Coble
 # Hermes Lab
 
+import re
 import sys
 from pathlib import Path
 
@@ -13,6 +14,20 @@ HEADINGS = [
     "Missing information:",
     "Limitations:",
 ]
+
+
+def reason_lines(lines):
+    """Return the lines between the Reasons and Missing information headings."""
+    reasons = []
+    inside = False
+    for line in lines:
+        if line.startswith("Missing information:"):
+            break
+        if inside:
+            reasons.append(line)
+        if line.startswith("Reasons:"):
+            inside = True
+    return reasons
 
 
 def main():
@@ -32,6 +47,11 @@ def main():
     if verdict not in VERDICTS:
         print(f"invalid verdict: {verdict!r}", file=sys.stderr)
         return 1
+
+    for line in reason_lines(lines):
+        if "" in re.findall(r'"([^"]*)"', line):
+            print(f"empty quote in reason: {line}", file=sys.stderr)
+            return 1
     return 0
 
 
