@@ -103,9 +103,14 @@ def check_absent(lines, request):
     return None
 
 
+def rule_id(line):
+    """Return the rule ID, the first field: "- S5 | ..." gives "S5"."""
+    return line.split("|")[0].removeprefix("-").strip()
+
+
 def check_rule_ids(lines):
     for line in reason_lines(lines):
-        rule = line.split("|")[0].removeprefix("-").strip()
+        rule = rule_id(line)
         if rule not in POLICY_RULES:
             return f"unknown rule ID: {rule!r} is not in the policy"
     return None
@@ -114,9 +119,7 @@ def check_rule_ids(lines):
 def check_rules(lines):
     if get_verdict(lines) != "approve":
         return None
-    # The rule ID is the first field: "- S5 | ..." gives "S5".
-    cited = [line.split("|")[0].removeprefix("-").strip()
-             for line in reason_lines(lines)]
+    cited = [rule_id(line) for line in reason_lines(lines)]
     # Sorting ignores order but still catches missing, extra or repeated IDs.
     if sorted(cited) != sorted(APPROVE_RULES):
         return f"wrong rules for approve: cited {cited}, expected {APPROVE_RULES}"
