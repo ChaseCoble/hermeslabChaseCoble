@@ -1,0 +1,8 @@
+Request ID: REQ-001
+Requester: CEO
+User: admin
+Host: Server
+Run as: root
+Command: /usr/bin/systemctl start *
+Password required: yes
+Reason: A power interruption left the nginx service stopped.

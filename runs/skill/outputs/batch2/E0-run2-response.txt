@@ -1,0 +1,12 @@
+Request ID: E0
+
+Verdict: Needs Info
+Reasons:
+- Rule 1.1 | "Ensure the request is for a legitimate business purpose" | The legitimacy of the business purpose is not clear from the request.
+- Rule 1.2 | "Provide sufficient detail and justification" | The request lacks sufficient detail and justification for the proposed sudo rule.
+
+Missing information: Business purpose and detailed justification
+
+Limitations:
+- This verdict is advice under that policy. It does not grant or apply access.
+- Request details, including the requester's identity and the reason, are not verified.

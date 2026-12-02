@@ -1,0 +1,12 @@
+Request ID: E3
+
+Verdict: Needs Info
+
+Reasons:
+rule-03 | "Who is requesting this sudo rule?" | The request does not specify who is making the request, which is a requirement according to rule-03.
+
+Missing information: Who is requesting this sudo rule?
+
+Limitations:
+- Relies on the supplied policy. Request details, including the requester's identity and the reason, are not verified.
+- This verdict is advice under that policy. It does not grant or apply access.

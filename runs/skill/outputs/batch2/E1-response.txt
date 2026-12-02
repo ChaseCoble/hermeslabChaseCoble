@@ -1,0 +1,9 @@
+Request ID: REQ-001
+Verdict: reject
+Reasons:
+- G2 | "Command" | The request includes a Health Check command which is not allowed under the policy.
+- S2 | "Command" | The command /usr/bin/systemctl start nginx.service is classified as a Health Check, which is not permitted.
+Missing information: None
+Limitations:
+- Relies on the supplied policy. Request details, including the requester's identity and the reason, are not verified.
+- This verdict is advice under that policy. It does not grant or apply access.

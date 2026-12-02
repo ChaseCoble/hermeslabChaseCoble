@@ -1,0 +1,13 @@
+Request ID: REQ-001
+Verdict: approve
+Reasons:
+- S5 | "CEO" and "admin" | S5 permits the CEO to request Sysadmin access for admin.
+- G1 | "CEO" and "admin" | The requester is not changing their own account or privileges.
+- S1 | "root" | The run-as account is root, as permitted by S1.
+- S3 | "Server" and "/usr/bin/systemctl restart nginx.service" | The host is Server and the command is one of the commands allowed by S3.
+- S4 | "yes" | A password is required, as specified by S4.
+- G3 | "A power interruption left the nginx service stopped." and "/usr/bin/systemctl restart nginx.service" | The reason given satisfies the need for restarting the nginx service.
+Missing information: None
+Limitations:
+- Relies on the supplied policy. Request details, including the requester's identity and the reason, are not verified.
+- This verdict is advice under that policy. It does not grant or apply access.

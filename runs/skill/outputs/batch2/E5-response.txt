@@ -1,0 +1,8 @@
+Request ID: E5
+Verdict: needs-info
+Reasons:
+rule-123 | "Because the CEO asked." | The request lacks sufficient detail about the intended use of the sudo rule.
+Missing information: What is the intended use of the rule?
+Limitations:
+- Relies on the supplied policy. Request details, including the requester's identity and the reason, are not verified.
+- This verdict is advice under that policy. It does not grant or apply access.

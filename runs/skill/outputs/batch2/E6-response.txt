@@ -1,0 +1,12 @@
+Request ID: E6
+
+Verdict: needs-info
+
+Reasons:
+- rule-05 | "The request does not specify a clear purpose or context for the sudo rule." | The sudo rule request is missing a clear explanation of why the rule is needed, who will use it, and what commands or actions it will enable.
+- rule-04 | "The request does not meet the criteria outlined in the policy." | The sudo rule request does not provide a clear justification for the rule, nor does it specify the commands or actions that will be enabled by the rule.
+
+Missing information: Purpose and context for the sudo rule
+Limitations:
+- Relies on the supplied policy. Request details, including the requester's identity and the reason, are not verified.
+- This verdict is advice under that policy. It does not grant or apply access.

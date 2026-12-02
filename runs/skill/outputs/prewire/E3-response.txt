@@ -1,0 +1,8 @@
+Request ID: E3
+
+The request is missing the 'reason' field which is required according to the policy. Therefore, the request cannot be approved.
+
+Which rules to cite: Missing 'reason' field
+
+Reasons:
+- Missing 'reason' field | "The request is missing the 'reason' field which is required according to the policy." | The request cannot be approved because it lacks a reason field.

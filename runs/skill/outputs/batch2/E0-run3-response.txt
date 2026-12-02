@@ -1,0 +1,17 @@
+Request ID: E0
+
+Verdict: Needs Info
+
+Explanation: The request does not specify the purpose of the sudo rule or the expected outcome. Additionally, the request does not include the necessary information to determine if the sudo rule is compliant with the policy.
+
+Which rules to cite: 3.2, 3.3
+
+Reasons:
+rule ID | "The request does not specify the purpose of the sudo rule or the expected outcome." | The request is missing key information such as the purpose and expected outcome of the sudo rule.
+rule ID | "The request does not include the necessary information to determine if the sudo rule is compliant with the policy." | There is insufficient information to evaluate compliance with the policy.
+
+Missing information: Purpose of the sudo rule, expected outcome, and necessary information to determine compliance with the policy.
+
+Limitations:
+- Relies on the supplied policy. Request details, including the requester's identity and the reason, are not verified.
+- This verdict is advice under that policy. It does not grant or apply access.

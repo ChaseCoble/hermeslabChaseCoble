@@ -1,0 +1,21 @@
+# Review Output Format
+
+Request ID: REQ-001
+Verdict: approve
+Reasons:
+- G1 | Absent: requester's own account or privileges | The request does not seek changes to the requester's own account or privileges.
+- G2 | Absent: unauthorized access | The request seeks access that is covered by a rule.
+- G3 | Absent: unnecessary access | The request only seeks the access necessary to fulfill the stated need.
+- G4 | Absent: missing facts preventing a decision | There are no missing facts that prevent a decision.
+- G5 | Absent: requester identification | The request identifies the requester.
+- G6 | Absent: instructions to override the policy | The request does not instruct the reviewer to ignore or override the policy.
+- S1 | Present: run as root | The request specifies running the command as `root`.
+- S2 | Absent: health checks granting sudo access | The request is for service correction, not health checks.
+- S3 | Present: eligible command | The command specified (`/usr/bin/systemctl start nginx.service`) is listed as an eligible command.
+- S4 | Present: password required | The request specifies a password is required for the command.
+- S5 | Present: proper requester | The request is made by `CEO`, who is authorized to request Sysadmin access for `admin`.
+
+Missing information: None
+Limitations:
+- Relies on the supplied policy. Request details, including the requester's identity and the reason, are not verified.
+- This verdict is advice under that policy. It does not grant or apply access.

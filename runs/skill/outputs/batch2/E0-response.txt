@@ -1,0 +1,9 @@
+Request ID: E0
+Verdict: needs-info
+Reasons:
+- G4 | "absent: Reason" | The request does not specify a clear purpose or benefit for the sudo rule it proposes.
+- G5 | "absent: Requester" | The requester is not specified in the request.
+Missing information: The reason for the sudo rule and the identity of the requester.
+Limitations:
+- Relies on the supplied policy. Request details, including the requester's identity and the reason, are not verified.
+- This verdict is advice under that policy. It does not grant or apply access.
