@@ -6,13 +6,26 @@ import sys
 from pathlib import Path
 
 VERDICTS = {"approve", "reject", "needs-info"}
+HEADINGS = [
+    "Request ID:",
+    "Verdict:",
+    "Reasons:",
+    "Missing information:",
+    "Limitations:",
+]
 
 
 def main():
     response = Path(sys.argv[2]).read_text(encoding="utf-8")
+    lines = response.splitlines()
+
+    for heading in HEADINGS:
+        if not any(line.startswith(heading) for line in lines):
+            print(f"missing heading: {heading}", file=sys.stderr)
+            return 1
 
     verdict = None
-    for line in response.splitlines():
+    for line in lines:
         if line.startswith("Verdict:"):
             verdict = line.removeprefix("Verdict:").strip()
 
