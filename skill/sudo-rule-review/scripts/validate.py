@@ -30,14 +30,19 @@ def reason_lines(lines):
     return reasons
 
 
-def check_headings(lines):
+def quotes_in(line):
+    """Return the text inside each pair of double quotes on a line."""
+    return re.findall(r'"([^"]*)"', line)
+
+
+def check_headings(lines, request):
     for heading in HEADINGS:
         if not any(line.startswith(heading) for line in lines):
             return f"missing heading: {heading}"
     return None
 
 
-def check_verdict(lines):
+def check_verdict(lines, request):
     verdict = None
     for line in lines:
         if line.startswith("Verdict:"):
@@ -47,20 +52,24 @@ def check_verdict(lines):
     return None
 
 
-def check_quotes(lines):
+def check_quotes(lines, request):
     for line in reason_lines(lines):
-        if "" in re.findall(r'"([^"]*)"', line):
-            return f"empty quote in reason: {line}"
+        for quote in quotes_in(line):
+            if quote == "":
+                return f"empty quote in reason: {line}"
+            if quote not in request:
+                return f"fabricated quote: {quote!r} is not in the request"
     return None
 
 
 def main():
+    request = Path(sys.argv[1]).read_text(encoding="utf-8")
     response = Path(sys.argv[2]).read_text(encoding="utf-8")
     lines = response.splitlines()
 
     # Headings run first so later checks can rely on them being present.
     for check in (check_headings, check_verdict, check_quotes):
-        error = check(lines)
+        error = check(lines, request)
         if error:
             print(error, file=sys.stderr)
             return 1
