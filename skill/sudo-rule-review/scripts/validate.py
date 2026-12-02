@@ -62,13 +62,23 @@ def check_quotes(lines, request):
     return None
 
 
+def check_absent(lines, request):
+    request_lines = request.splitlines()
+    for line in reason_lines(lines):
+        for match in re.findall(r"absent: ([^|]+)", line):
+            field = match.strip()
+            if any(r.startswith(f"{field}:") for r in request_lines):
+                return f"false absent claim: {field!r} is in the request"
+    return None
+
+
 def main():
     request = Path(sys.argv[1]).read_text(encoding="utf-8")
     response = Path(sys.argv[2]).read_text(encoding="utf-8")
     lines = response.splitlines()
 
     # Headings run first so later checks can rely on them being present.
-    for check in (check_headings, check_verdict, check_quotes):
+    for check in (check_headings, check_verdict, check_quotes, check_absent):
         error = check(lines, request)
         if error:
             print(error, file=sys.stderr)
