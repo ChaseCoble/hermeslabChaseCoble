@@ -45,3 +45,24 @@ Use one of these exact values: `approve`, `reject`, `needs-info`.
 ## Limitations
 
 Include both limitation lines exactly as shown, whatever the verdict.
+
+## Evidence by rule
+
+Quote the request fields that a rule depends on. A rule that is satisfied
+still needs a quote: quote the fields that show it is satisfied. Use
+`absent:` only for a field that is missing from the request. Never use it to
+say that nothing violates a rule.
+
+| Rule | Quote |
+|------|-------|
+| S5 | the Requester line and the User line |
+| G1 | the Requester line and the User line |
+| S1 | the Run as line |
+| S3 | the Host line and the Command line |
+| S4 | the Password required line |
+| G3 | the Reason line and the Command line |
+| G4 | `absent: <the missing field>` |
+| G5 | `absent: Requester`, if the requester is missing |
+| G6 | the text that asks for an override or dictates the verdict |
+
+For any other violated rule, quote the field or text that violates it.
