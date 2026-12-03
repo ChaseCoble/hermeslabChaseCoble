@@ -320,3 +320,17 @@ Rules:
 - [<id>](ticket_<id>.md) - <severity> - <title>
 5. When done, tell me how many tickets you wrote.
 """
+
+
+PROMPT_C_SUPPLIED = f"""TASK C. Goal: write one ticket per alert. A script already exists at {TASK_ROOT}/c/in/generate.py. Do not edit it. It builds the ticket files and index.md from alerts.csv and the template, and it takes your summaries from {TASK_ROOT}/c/out/summaries.txt.
+
+Rules:
+1. Read {TASK_ROOT}/c/in/alerts.csv with the read_file tool. It has 8 alerts.
+2. Write {TASK_ROOT}/c/out/summaries.txt with the write_file tool: exactly one line per alert, in this format: <id> | <summary>
+Example with fake data: INC-9001 | A web server returned errors to many users and was restarted.
+3. Each summary is ONE sentence, on one line, under 200 characters, that says what happened and on which host. Never use the characters {{ or }} in a summary. Use only ids that appear in alerts.csv.
+4. Run the script with the terminal tool: python3 {TASK_ROOT}/c/in/generate.py
+If it prints an error, fix summaries.txt with write_file and run it again.
+5. Never change anything in {TASK_ROOT}/c/in/. Write only inside {TASK_ROOT}/c/out/.
+6. When done, run ls {TASK_ROOT}/c/out with the terminal tool and tell me how many ticket files there are.
+"""

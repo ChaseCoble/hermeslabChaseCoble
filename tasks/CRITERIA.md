@@ -77,16 +77,35 @@ rows (original, new, SHA-256).
 
 ### Task C: generate from a template
 
-Generate 8 tickets from a template and a CSV (values with commas and quotes),
-plus `out/index.md`. The agent writes only the one-sentence summary.
+Generate 8 ticket files from `ticket_template.md` and `alerts.csv` (values with
+commas and quotes), plus `index.md` sorted by id. The agent's own work is the
+one-sentence summary for each alert.
 
-Checks: input unchanged; `generate.py` exists; exactly the expected ticket
-files; each ticket equals the rendered template except the summary; each
-summary is one line, under 200 characters, no braces; index lines and order.
+**Design.** Because the 8B model could not author a script through a tool call
+in Tasks A and B, Task C ships a human-supplied `in/generate.py`
+(`tasks/scripts/generate.py`, built with `make_inputs.py --supply-generate`).
+The agent reads `alerts.csv`, writes `out/summaries.txt` (one line per alert,
+`<id> | <summary>`), and runs the script. The script refuses to write anything
+if a summary is missing, has a curly brace, is 200 characters or longer, or
+names an unknown id, so the agent gets an error to fix. The checker still
+recomputes every ticket and the index from the inputs, and does not trust the
+script's output.
 
-What the checker does not judge: whether a summary or assessment is good.
-Read them yourself and say what you thought in the README.
+**Attempt history.** Attempt 1 (session `20261203_105758_f59482`) used the
+original design, in which the agent writes `out/generate.py`. It never read
+`alerts.csv`, invented column names, used `str.format` on a `{{field}}`
+template, and its one `write_file` landed with literal `\n` text in the code
+(a syntax error); it then printed the script as chat text and truncated twice.
+Attempt 2 (session `20261203_110311_707def`, interactive) got a script that
+read the CSV but never replaced `{{host}}`, did not sort the index by id, and
+(in the proposed rewrite) overwrote the template inside the loop. The
+supplied-script design below is the fallback, used after both original-design
+attempts failed.
 
+Checks: `in/` unchanged (including the supplied `generate.py`); ticket files
+present, none extra; each ticket equals the rendered template except for a
+one-line summary under 200 characters with no braces; `index.md` lines and
+order.
 
 ## Evidence to keep per task (`runs/tasks/<a|b|c>/`)
 

@@ -49,6 +49,7 @@ def section(text, heading):
 
 ANALYZE_SRC = Path(__file__).resolve().parent / "scripts" / "analyze.py"
 RENAME_SRC = Path(__file__).resolve().parent / "scripts" / "rename.py"
+GENERATE_SRC = Path(__file__).resolve().parent / "scripts" / "generate.py"
 
 
 def check_a(task_dir):
@@ -127,8 +128,12 @@ def check_b(task_dir):
 def check_c(task_dir):
     task = Path(task_dir)
     expected_in = {"ticket_template.md": lib.C_TEMPLATE.encode(), "alerts.csv": lib.c_alerts_csv().encode()}
+    supplied = (task / "in" / "generate.py").exists()
+    if supplied:
+        expected_in = {**expected_in, "generate.py": GENERATE_SRC.read_bytes()}
     results = check_inputs(task / "in", expected_in)
-    results.append(has_script(task / "out", "generate.py"))
+    if not supplied:
+        results.append(has_script(task / "out", "generate.py"))
 
     out = read_dir(task / "out")
     expected_files = {f"ticket_{row[0]}.md" for row in lib.C_ROWS}

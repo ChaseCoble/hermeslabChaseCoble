@@ -25,3 +25,6 @@ __pycache__/
 .venv/
 venv/
 *.tar
+*.tar
+RUNBOOK.local.md
+raw/

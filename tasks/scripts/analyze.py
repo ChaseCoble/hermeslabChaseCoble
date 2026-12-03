@@ -41,4 +41,3 @@ out += ["", "IPs that had failed logins and also had a successful login (Accepte
 out += ["| %s | %d |" % (ip, before.get(ip, 0)) for ip in later_ok]
 open(OUT, "w").write("\n".join(out) + "\n")
 print("wrote", OUT, "-", sum(fails.values()), "failed logins,", len(later_ok), "IPs with a later success")
-
