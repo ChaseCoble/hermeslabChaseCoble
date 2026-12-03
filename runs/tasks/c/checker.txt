@@ -1,0 +1,13 @@
+PASS input folder has exactly the original files
+PASS input files are unchanged
+PASS ticket files present, none extra
+PASS ticket_INC-1001.md matches the template
+PASS ticket_INC-1002.md matches the template
+PASS ticket_INC-1003.md matches the template
+PASS ticket_INC-1005.md matches the template
+PASS ticket_INC-1004.md matches the template
+PASS ticket_INC-1006.md matches the template
+PASS ticket_INC-1007.md matches the template
+PASS ticket_INC-1008.md matches the template
+PASS index.md lines and order
+12/12 checks passed

@@ -1,0 +1,8 @@
+INC-1001 | Repeated SSH failures detected on host gate.
+INC-1002 | Outbound HTTPS beaconing to a rare domain detected on host ws-014.
+INC-1003 | Login attempt for disabled account on host dc-01.
+INC-1005 | Port scan detected from guest VLAN on host opnsense.
+INC-1004 | Unusual sudo usage detected on host tavern.
+INC-1006 | Large outbound data transfer detected on host ws-021.
+INC-1007 | Service start failure loop detected on host tavern.
+INC-1008 | New admin group member detected on host dc-01.
