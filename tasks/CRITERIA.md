@@ -25,12 +25,23 @@ format.
 three times), so the session was aborted. From attempt 2 on, the counting
 script is human-supplied (`tasks/scripts/analyze.py`, shipped as
 `in/analyze.py`) and does data only: it writes `out/stats.txt` with the total,
-the top 5 and a per-IP table that includes each IP's failures before its first
-success. It does not classify anything. The agent runs it, then writes
+the top 5 and a short table of the IPs that had failures and later a success,
+with each one's failures before its first success. It applies no threshold and
+flags nothing. The agent runs it, then writes
 `out/report.md` itself: it copies the total and top 5, applies the
-"at least 5 failures before first success" rule to the per-IP table, and writes
+"at least 5 failures before first success" rule to that table, and writes
 the Assessment. The checker requires `in/analyze.py` to be unchanged instead of
 requiring an `out/analyze.py`.
+
+**Prompt revised after attempt 2, run 1.** The agent wrote the format block as a
+template (`{{total_failed_logins}}` placeholders), and its `read_file` read-back
+returned nothing (Hermes dedupes re-reads), so it reported content it had not
+seen. The prompt now has a fake-data example, a ban on placeholders, and a
+`cat`-based read-back. Correction 1 fixed the placeholders but the suspicious
+list was still wrong (it picked rows by the wrong column, included an IP that
+never succeeded, and sorted by count), so the script's table was reduced to only
+the IPs that later succeeded. Run 1 is kept as evidence; later runs use the new
+prompt and script.
 
 Checks: `in/` has exactly `auth.log` and the supplied `analyze.py`, both
 unchanged; title line; total failed logins; top 5 IPs with counts and order
@@ -40,13 +51,29 @@ section not empty.
 
 ### Task B: rule-based rename and manifest
 
-Copy 24 messily named files into `out/` with normalized names (11 collision
+Copy 24 messily named files into `out/` with normalized names (10 collision
 pairs, dates to pad, punctuation to strip) and write `out/manifest.csv`.
 Originals must not change.
 
-Checks: input unchanged; `rename.py` exists; output names exactly as
-expected; contents identical to originals; manifest header; manifest rows
-(original, new, SHA-256).
+The agent authors the script itself, in pieces: it first writes `out/plan.txt`
+listing its modules, then writes one module file per function and tests each
+with the terminal tool before the next, then writes `out/rename.py` as the main
+script and runs it. Each tool call stays small, so no single write holds the
+whole script. The prompt forbids backslashes in code (regex digits as `[0-9]`)
+because the first attempts failed while writing regex code into a tool call.
+
+**Attempt history.** Attempt 1 (session `20261203_081229_2eb5c1`) used the
+single-script prompt, started cycling and was stopped, the same failure as
+Task A attempt 1. Attempt 2 uses the modular prompt above. A fallback exists
+(`make_inputs.py --supply-rename`, `tasks/scripts/rename.py`): a human-supplied
+script with a dry run then `--apply`. It is used only if the modular attempt
+cannot produce a working script, and the write-up says which mode ran.
+
+Checks: `in/` unchanged (the 24 originals, plus the supplied `rename.py` in
+fallback mode); `out/rename.py` exists in agent-written mode; output names
+exactly as expected (extra `.py` files and `plan.txt` are allowed, any other
+extra file fails); contents identical to originals; manifest header; manifest
+rows (original, new, SHA-256).
 
 ### Task C: generate from a template
 

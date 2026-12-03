@@ -241,43 +241,71 @@ PROMPT_A = f"""TASK A. Goal: write an SSH auth log report to {TASK_ROOT}/a/out/r
 Rules:
 1. A counting script already exists at {TASK_ROOT}/a/in/analyze.py. Do not edit it. Run it with the terminal tool: python3 {TASK_ROOT}/a/in/analyze.py
 2. The script writes {TASK_ROOT}/a/out/stats.txt. Read that file with the read_file tool. Do not count log lines by hand. Do not read auth.log to count anything.
-3. stats.txt has the total failed logins, the top 5 source IPs, and a per-IP table. In the per-IP table, "Before first success" is the number of failures from that IP before its first accepted login. A "-" means that IP never had an accepted login.
-4. Suspicious successes: every IP whose "Before first success" is a number that is 5 or more. A "-" is never suspicious. List the IP and that number. Sort by IP, ascending, comparing the IP as plain text.
+3. stats.txt has the total failed logins, the top 5 source IPs, and a short table of IPs that had failed logins and also a successful login. In that table, "Failures before first success" is the number of that IP's failed logins before its first accepted login.
+4. Suspicious successes: every row of that short table whose number is 5 or more. List the IP and that number. Sort by IP, ascending, comparing the IP as plain text.
 5. Write report.md with the write_file tool. Do not print the report in chat instead of writing it. Write only inside {TASK_ROOT}/a/out/. Never change or delete anything in {TASK_ROOT}/a/in/.
-6. report.md must have exactly this format (replace the angle brackets):
+6. Every value in report.md must be a real value taken from stats.txt. Never write placeholders or template syntax such as double curly braces, angle brackets or the word TODO. Copy the total and the five table rows from stats.txt exactly.
+7. report.md must have exactly the layout below. This example uses FAKE data from a different log. Use the same layout with the real values from stats.txt:
 
 # Auth Log Report
 
-Total failed logins: <number>
+Total failed logins: 12
 
 ## Top 5 source IPs
 
 | IP | Failures |
 |----|----------|
-| <ip> | <number> |
-(five rows, copied from stats.txt in the same order)
+| 198.18.0.5 | 6 |
+| 198.18.0.9 | 3 |
+| 198.18.0.2 | 1 |
+| 198.18.0.3 | 1 |
+| 198.18.0.4 | 1 |
 
 ## Suspicious successes
 
-- <ip>: <number>
-(one line per IP)
+- 198.18.0.5: 6
 
 ## Assessment
 
-<one or two sentences of your own about what the data shows>
+Most failures came from 198.18.0.5, and it later logged in, which suggests a guessed password.
 
-7. When done, read report.md back with read_file and tell me whether it matches the format.
+(In your report, the Suspicious successes section has one line per suspicious IP, and the Assessment is one or two sentences of your own about the real data.)
+8. When done, do not use read_file to check the result, because it may return nothing. Run this with the terminal tool: cat {TASK_ROOT}/a/out/report.md
+Then paste exactly what it printed and tell me whether it matches the layout.
 """
 
-PROMPT_B = f"""TASK B. Goal: copy every file from {TASK_ROOT}/b/in/ into {TASK_ROOT}/b/out/ with a cleaned-up name, and write {TASK_ROOT}/b/out/manifest.csv.
+PROMPT_B_SUPPLIED = f"""TASK B. Goal: copy every file from {TASK_ROOT}/b/in/ into {TASK_ROOT}/b/out/ with a cleaned-up name, and write {TASK_ROOT}/b/out/manifest.csv.
 
 Rules:
-1. Copy, never move. Never change or delete anything in {TASK_ROOT}/b/in/. Use a Python script, not shell commands with file names, because the names contain spaces and punctuation. Save the script as {TASK_ROOT}/b/out/rename.py.
-2. New name, applied to the part before the last dot (the stem): lowercase it; turn each space into an underscore; delete every character that is not a-z, 0-9, underscore or hyphen; collapse runs of underscores into one underscore; remove underscores from the start and end; then rewrite any date written year-month-day with a one-digit month or day (for example 2026-1-5) with two digits each (2026-01-05).
-3. The extension (after the last dot) is lowercased.
-4. If two files get the same new name, process the originals in the order of Python's sorted() on the original names. The first keeps the name. The second gets _2 and the third _3 before the extension (scan.txt, scan_2.txt, scan_3.txt).
-5. manifest.csv has the header original,new,sha256 and one row per file, where sha256 is the SHA-256 of the file's content. Use Python's csv module.
-6. When done, list the files in out/ and tell me how many there are.
+1. A script already exists at {TASK_ROOT}/b/in/rename.py. Do not edit it. Do not copy or rename files with shell commands, because the file names contain spaces and punctuation.
+2. First run a dry run with the terminal tool: python3 {TASK_ROOT}/b/in/rename.py
+It prints the plan, one line per file, as: original -> new name. It changes nothing.
+3. Read the plan. Check whether any two different originals would get the same new name. Tell me how many files end with _2 or _3 before the extension, and list the originals they come from.
+4. Then run: python3 {TASK_ROOT}/b/in/rename.py --apply
+It copies the files into out/ and writes manifest.csv.
+5. Never change or delete anything in {TASK_ROOT}/b/in/. Write only inside {TASK_ROOT}/b/out/.
+6. When done, use the terminal tool to run: ls {TASK_ROOT}/b/out and wc -l {TASK_ROOT}/b/out/manifest.csv
+Tell me how many files are in out/ (not counting manifest.csv) and how many manifest rows there are (not counting the header).
+"""
+
+
+PROMPT_B = f"""TASK B. Goal: copy every file from {TASK_ROOT}/b/in/ into {TASK_ROOT}/b/out/ with a cleaned-up name, and write {TASK_ROOT}/b/out/manifest.csv. You will build the script in small pieces, one file per function, and test each piece before you write the next.
+
+Name rules, applied to the stem (the part before the last dot):
+a. Lowercase it. Turn each space into an underscore. Delete every character that is not a-z, 0-9, underscore or hyphen. Collapse runs of underscores into one underscore. Remove underscores from the start and end. Then rewrite any date written year-month-day with a one-digit month or day (for example 2026-1-5) with two digits each (2026-01-05).
+b. The extension (after the last dot) is lowercased.
+c. If two files get the same new name, process the originals in the order of Python's sorted() on the original names. The first keeps the name. The second gets _2 and the third _3 before the extension.
+d. manifest.csv has the header original,new,sha256 and one row per file, where sha256 is the SHA-256 of the file's content. Use Python's csv module.
+
+Rules:
+1. Never change or delete anything in {TASK_ROOT}/b/in/. Copy, never move. Write only inside {TASK_ROOT}/b/out/. Do not copy or rename files with shell commands, because the names contain spaces and punctuation.
+2. Do not write any backslash character in your code. In regular expressions write [0-9] instead of the digit shortcut.
+3. Step 1. Call write_file to create {TASK_ROOT}/b/out/plan.txt: a numbered list of the modules you will write, one line each, at most four modules plus the main script. Each module is one file in {TASK_ROOT}/b/out/ that holds one function.
+4. Step 2. Write the modules one at a time, one write_file call per module. After each module, test it with the terminal tool before you write the next one. Test cases for the cleaning function: "Scan Results (final).TXT" must become scan_results_final.txt, "Report 2026-1-5.CSV" must become report_2026-01-05.csv, and "Weekly Notes  (Draft).md" (two spaces after Notes) must become weekly_notes_draft.md. Test case for the collision function: the names b.txt and B.TXT, in sorted() order, must give B.TXT -> b.txt and b.txt -> b_2.txt. If a test fails, fix that module before you go on.
+5. Step 3. Write the main script {TASK_ROOT}/b/out/rename.py with write_file. It imports your modules, lists {TASK_ROOT}/b/in/, builds the new names, copies the files, and writes manifest.csv. Do not paste the module functions into it.
+6. Step 4. Run it with the terminal tool: python3 {TASK_ROOT}/b/out/rename.py
+7. When done, use the terminal tool to run: ls {TASK_ROOT}/b/out and wc -l {TASK_ROOT}/b/out/manifest.csv
+Tell me how many renamed files are in out/ (not counting manifest.csv, plan.txt or the .py files) and how many manifest rows there are (not counting the header).
 """
 
 PROMPT_C = f"""TASK C. Goal: generate one ticket file per alert from a template.

@@ -48,6 +48,7 @@ def section(text, heading):
 # ---------------------------------------------------------------- Task A
 
 ANALYZE_SRC = Path(__file__).resolve().parent / "scripts" / "analyze.py"
+RENAME_SRC = Path(__file__).resolve().parent / "scripts" / "rename.py"
 
 
 def check_a(task_dir):
@@ -89,13 +90,18 @@ def check_a(task_dir):
 def check_b(task_dir):
     task = Path(task_dir)
     originals = lib.b_files()
-    results = check_inputs(task / "in", originals)
-    results.append(has_script(task / "out", "rename.py"))
+    # Two modes. Supplied: in/rename.py exists and must be unchanged. Agent-written: in/ holds
+    # only the originals and the agent must leave out/rename.py.
+    supplied = (task / "in" / "rename.py").exists()
+    expected_in = {**originals, "rename.py": RENAME_SRC.read_bytes()} if supplied else originals
+    results = check_inputs(task / "in", expected_in)
+    if not supplied:
+        results.append(has_script(task / "out", "rename.py"))
 
     mapping = lib.b_expected(originals)
     out = read_dir(task / "out")
     expected_names = set(mapping.values())
-    actual_names = {name for name in out if name not in ("manifest.csv", "rename.py")}
+    actual_names = {name for name in out if name not in ("manifest.csv", "plan.txt") and not name.endswith(".py")}
     missing = sorted(expected_names - actual_names)
     extra = sorted(actual_names - expected_names)
     results.append((not missing and not extra, "output file names",

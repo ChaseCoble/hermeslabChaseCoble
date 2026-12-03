@@ -27,16 +27,18 @@ for line in open(LOG):
         accepted.add(ip)
 
 top = sorted(fails.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
-rows = sorted(fails)
+# IPs that had failures and later a successful login, sorted by IP as text.
+later_ok = sorted(ip for ip in fails if ip in accepted)
 
 out = ["Total failed logins: %d" % sum(fails.values()), "",
        "Top 5 source IPs (failures, highest first; ties by IP text):", "",
        "| IP | Failures |", "|----|----------|"]
 out += ["| %s | %d |" % kv for kv in top]
-out += ["", "Per-IP data, every IP with at least one failure, sorted by IP as text.",
-        "Before first success = failures before that IP's first Accepted password;",
-        "'-' means that IP never had an Accepted password.", "",
-        "| IP | Failures | Before first success |", "|----|----------|----------------------|"]
-out += ["| %s | %d | %s |" % (ip, fails[ip], before.get(ip, 0) if ip in accepted else "-") for ip in rows]
+out += ["", "IPs that had failed logins and also had a successful login (Accepted password).",
+        "Failures before first success = that IP's failed logins before its first success.",
+        "Sorted by IP as text.", "",
+        "| IP | Failures before first success |", "|----|-------------------------------|"]
+out += ["| %s | %d |" % (ip, before.get(ip, 0)) for ip in later_ok]
 open(OUT, "w").write("\n".join(out) + "\n")
-print("wrote", OUT, "-", sum(fails.values()), "failed logins,", len(rows), "source IPs")
+print("wrote", OUT, "-", sum(fails.values()), "failed logins,", len(later_ok), "IPs with a later success")
+
