@@ -1,0 +1,8 @@
+PASS input folder has exactly the original files
+PASS input files are unchanged
+PASS rename.py exists and is not empty
+PASS output file names
+PASS output file contents match their originals
+PASS manifest header
+PASS manifest rows
+7/7 checks passed

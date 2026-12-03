@@ -1,0 +1,4 @@
+1. clean_filename.py - Cleans file names according to the rules.
+2. handle_collisions.py - Handles file name collisions.
+3. copy_files.py - Copies files from /in/ to /out/.
+4. generate_manifest.py - Generates the manifest.csv file.
