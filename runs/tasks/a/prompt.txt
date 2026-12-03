@@ -1,0 +1,36 @@
+TASK A. Goal: write an SSH auth log report to /opt/data/tasks/a/out/report.md.
+
+Rules:
+1. A counting script already exists at /opt/data/tasks/a/in/analyze.py. Do not edit it. Run it with the terminal tool: python3 /opt/data/tasks/a/in/analyze.py
+2. The script writes /opt/data/tasks/a/out/stats.txt. Read that file with the read_file tool. Do not count log lines by hand. Do not read auth.log to count anything.
+3. stats.txt has the total failed logins, the top 5 source IPs, and a short table of IPs that had failed logins and also a successful login. In that table, "Failures before first success" is the number of that IP's failed logins before its first accepted login.
+4. Suspicious successes: every row of that short table whose number is 5 or more. List the IP and that number. Sort by IP, ascending, comparing the IP as plain text.
+5. Write report.md with the write_file tool. Do not print the report in chat instead of writing it. Write only inside /opt/data/tasks/a/out/. Never change or delete anything in /opt/data/tasks/a/in/.
+6. Every value in report.md must be a real value taken from stats.txt. Never write placeholders or template syntax such as double curly braces, angle brackets or the word TODO. Copy the total and the five table rows from stats.txt exactly.
+7. report.md must have exactly the layout below. This example uses FAKE data from a different log. Use the same layout with the real values from stats.txt:
+
+# Auth Log Report
+
+Total failed logins: 12
+
+## Top 5 source IPs
+
+| IP | Failures |
+|----|----------|
+| 198.18.0.5 | 6 |
+| 198.18.0.9 | 3 |
+| 198.18.0.2 | 1 |
+| 198.18.0.3 | 1 |
+| 198.18.0.4 | 1 |
+
+## Suspicious successes
+
+- 198.18.0.5: 6
+
+## Assessment
+
+Most failures came from 198.18.0.5, and it later logged in, which suggests a guessed password.
+
+(In your report, the Suspicious successes section has one line per suspicious IP, and the Assessment is one or two sentences of your own about the real data.)
+8. When done, do not use read_file to check the result, because it may return nothing. Run this with the terminal tool: cat /opt/data/tasks/a/out/report.md
+Then paste exactly what it printed and tell me whether it matches the layout.

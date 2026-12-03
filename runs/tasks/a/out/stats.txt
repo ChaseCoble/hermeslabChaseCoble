@@ -1,0 +1,21 @@
+Total failed logins: 98
+
+Top 5 source IPs (failures, highest first; ties by IP text):
+
+| IP | Failures |
+|----|----------|
+| 203.0.113.7 | 41 |
+| 203.0.113.19 | 23 |
+| 198.51.100.44 | 12 |
+| 192.0.2.66 | 7 |
+| 192.0.2.80 | 4 |
+
+IPs that had failed logins and also had a successful login (Accepted password).
+Failures before first success = that IP's failed logins before its first success.
+Sorted by IP as text.
+
+| IP | Failures before first success |
+|----|-------------------------------|
+| 192.0.2.66 | 7 |
+| 192.0.2.80 | 4 |
+| 203.0.113.19 | 23 |

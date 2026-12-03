@@ -1,0 +1,8 @@
+PASS input folder has exactly the original files
+FAIL input files are unchanged
+PASS title line is '# Auth Log Report'
+PASS total failed logins
+PASS top 5 IPs, counts and order
+FAIL suspicious successes: expected [('192.0.2.66', 7), ('203.0.113.19', 23)], got [('203.0.113.19', 23), ('192.0.2.66', 7)]
+PASS assessment section is not empty
+5/7 checks passed
