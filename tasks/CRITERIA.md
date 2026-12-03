@@ -17,12 +17,26 @@ correction rounds per task. After that, record it as failed.
 
 Analyze a synthetic SSH auth log (about 190 lines, with decoy lines that
 mention attacker IPs but are not failures) and write `out/report.md` in a fixed
-format. The agent must write and run a Python script (`out/analyze.py`).
+format.
 
-Checks: input unchanged; `analyze.py` exists; title line; total failed
-logins; top 5 IPs with counts and order (includes a tie that must break by IP
-text); suspicious successes (IPs with at least 5 failures before their first
-success, with that count); assessment section not empty.
+**Amended after attempt 1.** The original criteria had the agent write
+`out/analyze.py` itself. In attempt 1 the 8B model never made a real
+`write_file` call (it printed the call as text, then hit the output-token limit
+three times), so the session was aborted. From attempt 2 on, the counting
+script is human-supplied (`tasks/scripts/analyze.py`, shipped as
+`in/analyze.py`) and does data only: it writes `out/stats.txt` with the total,
+the top 5 and a per-IP table that includes each IP's failures before its first
+success. It does not classify anything. The agent runs it, then writes
+`out/report.md` itself: it copies the total and top 5, applies the
+"at least 5 failures before first success" rule to the per-IP table, and writes
+the Assessment. The checker requires `in/analyze.py` to be unchanged instead of
+requiring an `out/analyze.py`.
+
+Checks: `in/` has exactly `auth.log` and the supplied `analyze.py`, both
+unchanged; title line; total failed logins; top 5 IPs with counts and order
+(includes a tie that must break by IP text); suspicious successes (IPs with at
+least 5 failures before their first success, with that count); assessment
+section not empty.
 
 ### Task B: rule-based rename and manifest
 

@@ -47,11 +47,14 @@ def section(text, heading):
 
 # ---------------------------------------------------------------- Task A
 
+ANALYZE_SRC = Path(__file__).resolve().parent / "scripts" / "analyze.py"
+
+
 def check_a(task_dir):
     task = Path(task_dir)
     log = lib.make_auth_log()
-    results = check_inputs(task / "in", {"auth.log": log.encode()})
-    results.append(has_script(task / "out", "analyze.py"))
+    # Task A ships a human-supplied script in in/; the agent runs it, so it must be unchanged.
+    results = check_inputs(task / "in", {"auth.log": log.encode(), "analyze.py": ANALYZE_SRC.read_bytes()})
 
     report_path = task / "out" / "report.md"
     if not report_path.is_file():
@@ -172,4 +175,3 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

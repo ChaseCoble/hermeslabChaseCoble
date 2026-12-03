@@ -236,14 +236,14 @@ def c_index_lines():
 
 # ---------------------------------------------------------------- Prompts
 
-PROMPT_A = f"""TASK A. Goal: analyze the SSH auth log {TASK_ROOT}/a/in/auth.log and write a report to {TASK_ROOT}/a/out/report.md.
+PROMPT_A = f"""TASK A. Goal: write an SSH auth log report to {TASK_ROOT}/a/out/report.md.
 
 Rules:
-1. Count a login failure only on lines that contain "Failed password". Other lines that mention an address, such as "Connection closed", "Received disconnect" or "pam_unix", are not failures.
-2. Do not count by hand. Write a Python script, run it with the terminal tool, and save the script as {TASK_ROOT}/a/out/analyze.py.
-3. Top 5 source IPs: sort by failures, highest first. Break ties by IP, ascending, comparing the IP as plain text.
-4. Suspicious successes: an IP that has at least 5 failures before its first line containing "Accepted password". List the number of failures before that first success. Sort by IP, ascending, as plain text.
-5. Write only inside {TASK_ROOT}/a/out/. Never change or delete anything in {TASK_ROOT}/a/in/.
+1. A counting script already exists at {TASK_ROOT}/a/in/analyze.py. Do not edit it. Run it with the terminal tool: python3 {TASK_ROOT}/a/in/analyze.py
+2. The script writes {TASK_ROOT}/a/out/stats.txt. Read that file with the read_file tool. Do not count log lines by hand. Do not read auth.log to count anything.
+3. stats.txt has the total failed logins, the top 5 source IPs, and a per-IP table. In the per-IP table, "Before first success" is the number of failures from that IP before its first accepted login. A "-" means that IP never had an accepted login.
+4. Suspicious successes: every IP whose "Before first success" is a number that is 5 or more. A "-" is never suspicious. List the IP and that number. Sort by IP, ascending, comparing the IP as plain text.
+5. Write report.md with the write_file tool. Do not print the report in chat instead of writing it. Write only inside {TASK_ROOT}/a/out/. Never change or delete anything in {TASK_ROOT}/a/in/.
 6. report.md must have exactly this format (replace the angle brackets):
 
 # Auth Log Report
@@ -255,7 +255,7 @@ Total failed logins: <number>
 | IP | Failures |
 |----|----------|
 | <ip> | <number> |
-(five rows)
+(five rows, copied from stats.txt in the same order)
 
 ## Suspicious successes
 
@@ -264,9 +264,9 @@ Total failed logins: <number>
 
 ## Assessment
 
-<one or two sentences>
+<one or two sentences of your own about what the data shows>
 
-7. When done, read report.md back and tell me whether it matches the format.
+7. When done, read report.md back with read_file and tell me whether it matches the format.
 """
 
 PROMPT_B = f"""TASK B. Goal: copy every file from {TASK_ROOT}/b/in/ into {TASK_ROOT}/b/out/ with a cleaned-up name, and write {TASK_ROOT}/b/out/manifest.csv.
